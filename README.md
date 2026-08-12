@@ -96,12 +96,10 @@ src/modules/<feature>/
   commands/
     handlers/
     impl/
-    tests/
     index.ts
   queries/
     handlers/
     impl/
-    tests/
     index.ts
   events/
   controllers/
@@ -154,7 +152,9 @@ SESSION_SECRET=replace-with-a-long-random-value
 SESSION_MAX_AGE=86400000
 
 JWT_SECRET=replace-with-a-long-random-value
-JWT_AUTH_TOKEN_EXPIRERS_IN=1d
+JWT_TOKEN_EXPIRES_IN=1d
+JWT_AUTH_SECRET=replace-with-a-different-long-random-value
+JWT_AUTH_TOKEN_EXPIRES_IN=30d
 
 GOOGLE_CLIENT_ID=
 GOOGLE_SECRET=
@@ -210,91 +210,3 @@ Start the production-style stack with:
 ```bash
 docker compose -f compose.prod.yml -p collecta-backend up --build
 ```
-
-## Available scripts
-
-```bash
-pnpm start          # run Nest once
-pnpm start:dev      # run Nest in watch mode
-pnpm start:debug    # run Nest with the debugger in watch mode
-pnpm build          # compile the application to dist/
-pnpm start:prod     # run the compiled application
-pnpm lint           # run ESLint and apply safe fixes
-pnpm format         # format TypeScript source files
-pnpm test           # run unit tests
-pnpm test:watch     # run unit tests in watch mode
-pnpm test:cov       # run tests with coverage
-pnpm test:debug     # run Jest with the Node inspector
-pnpm db:up          # apply existing migrations
-pnpm db:down        # revert the last migration
-pnpm db:seed        # seed local roles and users
-```
-
-TypeORM loads compiled entities and migrations from `dist`, so run `pnpm build` before database commands. Database synchronization is disabled. Migration files are not generated automatically.
-
-## API foundation
-
-The following authentication and administration routes form the existing API foundation while the Collecta domain modules are implemented. Protected routes require authentication; administration routes require the `admin` role.
-
-### Authentication
-
-- `POST /auth/signup` — public
-- `POST /auth/signin` — public
-- `GET /auth/signin/google` — public Google sign-in entry point
-- `GET /auth/google/redirect` — public Google callback
-- `POST /auth/signout`
-- `GET /auth/me`
-- `PATCH /auth/me/update`
-- `PATCH /auth/password/update`
-- `POST /auth/password/forgot` — public
-- `POST /auth/password/reset` — public
-
-### Users
-
-- `POST /users` — admin
-- `GET /users` — admin; supports `q`, `page`, and `limit`
-- `POST /users/import/csv` — admin; multipart field `file`
-- `GET /users/export/csv` — admin; supports `q`, `page`, and `limit`
-- `POST /users/profile/avatar` — authenticated; multipart field `avatar`
-- `GET /users/:email` — admin
-- `PATCH /users/:id` — admin
-- `DELETE /users/:id` — admin
-
-### Roles and statistics
-
-- `POST /roles` — admin
-- `GET /roles` — admin; supports `q`, `page`, and `limit`
-- `GET /roles/:id` — admin
-- `PATCH /roles/:id` — admin
-- `DELETE /roles/:id` — admin
-- `GET /stats` — admin; returns current user and role totals
-
-## Non-functional requirements
-
-- Remain usable on entry-level Android devices and poor networks.
-- Encrypt sensitive mobile data at rest and require HTTPS in transit.
-- Capture explicit beneficiary consent and define a retention policy.
-- Preserve collection capability during backend outages.
-- Paginate and index server-side data from the beginning.
-- Audit who created or changed data, what changed, and when.
-- Back up PostgreSQL regularly and test restoration procedures.
-- Keep payloads compact and treat attachments separately from structured data.
-
-## Delivery roadmap
-
-1. Validate assumptions, volumes, offline duration, mobile technology, languages, and the API contract.
-2. Design the data model, generic criteria model, versioning, synchronization protocol, and conflict policy.
-3. Implement the NestJS API and administration application while mobile development proceeds in parallel.
-4. Integrate and test synchronization under slow, intermittent, duplicated, and reordered requests.
-5. Run a limited field pilot, adjust collection ergonomics and criteria, then deploy iteratively.
-
-The offline synchronization protocol is the highest-risk part of the project and should be designed and tested before the broader feature set is treated as stable.
-
-## Open product decisions
-
-- How long can an agent typically remain offline: hours, days, or weeks?
-- Is French sufficient for the first release, or must multilingual support ship in the MVP?
-- What are the expected numbers of agents, beneficiaries, submissions, and attachments?
-- Which conflict classes can be resolved automatically, and which always require supervisor review?
-- Which AI provider or self-hosted model will perform assisted review, at what cost and latency?
-- What consent, retention, deletion, and legal requirements apply in the DRC and partner jurisdictions?
