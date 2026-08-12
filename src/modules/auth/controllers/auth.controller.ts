@@ -8,12 +8,14 @@ import { SignUpDto } from '../dto/sign-up.dto';
 import { UpdatePasswordDto } from '@/modules/auth/dto/update-password.dto';
 import { ForgotPasswordDto } from '@/modules/auth/dto/forgot-password.dto';
 import { ResetPasswordDto } from '@/modules/auth/dto/reset-password.dto';
+import { SignInDto } from '@/modules/auth/dto/sign-in.dto';
 import { Public } from '../decorators/public.decorator';
 import { LocalAuthGuard } from '../guards/local-auth.guard';
 import { GoogleAuthGuard } from '../guards/google-auth.guard';
 import { CurrentUser } from '../decorators/current-user.decorator';
 import { ForgotPassword, ResetPassword, SignOut, SignUp, UpdatePassword, UpdateProfile } from '../commands';
-import { GoogleRedirect, GetProfile, SignIn } from '../queries';
+import { GoogleRedirect, GetProfile, MobileSignIn, SignIn } from '../queries';
+import { IMobileAuthResponse } from '../interfaces';
 
 @Controller('auth')
 export class AuthController extends AbstractController {
@@ -28,6 +30,12 @@ export class AuthController extends AbstractController {
   @UseGuards(LocalAuthGuard)
   signIn(@Req() req: Request): Promise<IUserResponse> {
     return this.queryHandler.execute(new SignIn(req));
+  }
+
+  @Post('mobile/signin')
+  @Public()
+  mobileSignIn(@Body() dto: SignInDto): Promise<IMobileAuthResponse> {
+    return this.queryHandler.execute(new MobileSignIn(dto.email, dto.password));
   }
 
   @Get('signin/google')

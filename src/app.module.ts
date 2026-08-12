@@ -42,11 +42,14 @@ import { StatsModule } from './modules/stats/stats.module';
     }),
     JwtModule.registerAsync({
       inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        global: true,
-        secret: configService.getOrThrow('JWT_SECRET'),
-        signOptions: { expiresIn: '1d' }
-      })
+      useFactory: (configService: ConfigService) => {
+        configService.getOrThrow('JWT_AUTH_SECRET');
+
+        return {
+          global: true,
+          secret: configService.getOrThrow('JWT_SECRET')
+        };
+      }
     }),
     MailerModule.forRootAsync({
       inject: [ConfigService],

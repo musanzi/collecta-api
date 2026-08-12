@@ -21,6 +21,7 @@ export class FindUserByEmailHandler implements IQueryHandler<FindUserByEmail, IU
 
     try {
       const query = this.repository.createQueryBuilder('u');
+      query.where('u.email = :email', { email });
 
       if (includePassword) {
         query.addSelect('u.password');
