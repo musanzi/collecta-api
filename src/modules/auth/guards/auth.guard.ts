@@ -6,7 +6,6 @@ import { JwtService } from '@nestjs/jwt';
 import { FindUserById } from '@/modules/users/queries';
 import { IS_PUBLIC_KEY } from '../decorators';
 import { Request } from 'express';
-import { IMobileAccessTokenPayload } from '../interfaces';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -33,11 +32,9 @@ export class AuthGuard implements CanActivate {
     }
 
     try {
-      const payload = await this.jwtService.verifyAsync<IMobileAccessTokenPayload>(token, {
+      const payload = await this.jwtService.verifyAsync(token, {
         secret: this.configService.getOrThrow('JWT_AUTH_SECRET')
       });
-
-      if (payload.tokenType !== 'access' || !payload.sub) throw new UnauthorizedException();
 
       req.user = await this.queryBus.execute(new FindUserById(payload.sub));
       return true;
