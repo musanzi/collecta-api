@@ -2,36 +2,6 @@
 
 Collecta is an offline-first field data collection platform for environments with weak, intermittent, or unavailable connectivity. Field agents collect beneficiary data on mobile devices, continue working without a network, and synchronize safely when connectivity returns. Based on the collected data, Collecta suggests active calls for projects or programs for which a beneficiary may be eligible.
 
-This repository is the Collecta backend API. It is the server-side source of truth for project calls, configurable forms, beneficiary submissions, synchronization, eligibility evaluations, human review, AI-assisted analysis, audit history, users, and reporting.
-
-## Product capabilities
-
-Collecta provides:
-
-- Configurable data-collection forms driven by versioned JSON schemas.
-- Automatic local drafts and validation on the mobile application.
-- Offline-safe, incremental, bidirectional synchronization.
-- Idempotent submission uploads, duplicate detection, and explicit conflict handling.
-- Project calls with structured and versioned eligibility criteria.
-- Explainable eligibility scoring and ranked project suggestions.
-- Submission correction, review, approval, rejection, and complete audit history.
-- Asynchronous AI-assisted quality and risk analysis with human decisions.
-- User, role, territory, and agent-assignment management.
-- Collection dashboards, maps, filters, reports, and data exports.
-- Secure authentication designed for field agents who may remain offline for several days.
-
-## MVP scope
-
-The Collecta MVP consists of three clients/services:
-
-1. A mobile application for offline field collection, local drafts, validation, suggestions, and a visible synchronization queue.
-2. This NestJS API for authentication, configuration, submissions, synchronization, eligibility evaluation, review workflows, and audit records.
-3. An Angular administration application for form and project configuration, user management, dashboards, submission review, exports, and maps.
-
-The mobile application is maintained separately and consumes this API over HTTP. PostgreSQL is the server-side source of truth; the mobile application owns its encrypted local database and synchronization queue.
-
-Real-time push notifications and local-language translations are outside the initial MVP. The architecture should nevertheless remain ready for internationalization.
-
 ## Users and responsibilities
 
 | Role                        | Primary client | Responsibilities                                                                                                    |
