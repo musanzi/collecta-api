@@ -18,7 +18,7 @@ export class UpdatePasswordHandler implements ICommandHandler<UpdatePassword, IU
     const { currentUser, password } = command;
 
     try {
-      await this.commandBus.execute(new UpdateUser(currentUser.id, undefined, undefined, password));
+      await this.commandBus.execute(new UpdateUser(currentUser.id, { password }));
 
       return await this.queryBus.execute(new FindUserByEmail(currentUser.email));
     } catch (error) {

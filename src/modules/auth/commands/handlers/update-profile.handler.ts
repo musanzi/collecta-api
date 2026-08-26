@@ -14,7 +14,7 @@ export class UpdateProfileHandler implements ICommandHandler<UpdateProfile, IUse
     const { currentUser, email, name, password, avatar, roles } = command;
 
     try {
-      return await this.commandBus.execute(new UpdateUser(currentUser.id, email, name, password, avatar, roles));
+      return await this.commandBus.execute(new UpdateUser(currentUser.id, { email, name, password, avatar, roles }));
     } catch (error) {
       this.logger.error(
         `Update profile failed id="${currentUser?.id ?? ''}": ${error instanceof Error ? error.message : String(error)}`

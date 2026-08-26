@@ -18,7 +18,7 @@ export class SignUpHandler implements ICommandHandler<SignUp, IUserResponse> {
     const { name, email, password } = command;
 
     try {
-      const user = await this.commandBus.execute(new CreateUser(email, name, password));
+      const user = await this.commandBus.execute(new CreateUser({ email, name, password }));
 
       return await this.queryBus.execute(new FindUserById(user.id));
     } catch (error) {
