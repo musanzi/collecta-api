@@ -23,20 +23,15 @@ export class CreateUserHandler implements ICommandHandler<CreateUser, IUserRespo
   ) {}
 
   async execute(command: CreateUser): Promise<IUserResponse> {
-    const { email, name, password: suppliedPassword, avatar, roles } = command;
-    const hasPassword = Boolean(suppliedPassword);
+    const { createUserDto } = command;
+    const hasPassword = Boolean(createUserDto.password);
     const generatedPassword = hasPassword ? undefined : randomInt(0, 1_000_000).toString().padStart(6, '0');
-    const password = suppliedPassword ?? generatedPassword;
+    const password = createUserDto.password ?? generatedPassword;
 
     try {
+      const roles = createUserDto?.roles;
       const userRoles = roles ? mapRoleIds(roles) : [await this.queryBus.execute(new FindRoleByName('user'))];
-      const user = this.repository.create({
-        email,
-        name,
-        password,
-        avatar,
-        roles: userRoles
-      });
+      const user = this.repository.create({ ...createUserDto, password, roles: userRoles });
 
       const createdUser = await this.repository.save(user);
 
@@ -45,7 +40,7 @@ export class CreateUserHandler implements ICommandHandler<CreateUser, IUserRespo
       return await this.queryBus.execute(new FindUserById(createdUser.id));
     } catch (error) {
       this.logger.error(
-        `Create user failed email="${email}": ${error instanceof Error ? error.message : String(error)}`
+        `Create user failed email="${createUserDto.email}": ${error instanceof Error ? error.message : String(error)}`
       );
       throw new BadRequestException("Création de l'utilisateur impossible");
     }

@@ -3,6 +3,7 @@ import dataSource from '../orm.config';
 import { Roles } from '../../auth/enums';
 import { Role } from '../../roles/entities/role.entity';
 import { User } from '../../users/entities/user.entity';
+import { seedApp } from './app.seed';
 
 const seedUsers = [
   {
@@ -10,12 +11,6 @@ const seedUsers = [
     name: 'Admin',
     password: 'admin1234',
     role: Roles.ADMIN
-  },
-  {
-    email: 'user@user.com',
-    name: 'User',
-    password: 'user1234',
-    role: Roles.USER
   }
 ];
 
@@ -65,6 +60,12 @@ async function seed(): Promise<void> {
 
       await userRepository.save(user);
     }
+
+    const admin = await userRepository.findOneOrFail({ where: { email: 'admin@admin.com' } });
+    const agentRole = roles.get(Roles.USER);
+    if (!agentRole) throw new Error('User role was not seeded.');
+
+    await seedApp(dataSource, admin, agentRole);
   } finally {
     await dataSource.destroy();
   }

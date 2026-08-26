@@ -1,14 +1,11 @@
 import { Command } from '@nestjs/cqrs';
 import { IUserResponse } from '../../interfaces';
+import { UpdateUserDto } from '../../dto/update-user.dto';
 
 export class UpdateUser extends Command<IUserResponse> {
   constructor(
     public readonly id: string,
-    public readonly email?: string,
-    public readonly name?: string,
-    public readonly password?: string,
-    public readonly avatar?: string,
-    public readonly roles?: string[]
+    public readonly updateUserDto: UpdateUserDto
   ) {
     super();
   }

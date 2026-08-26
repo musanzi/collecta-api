@@ -1,4 +1,4 @@
-import { BadRequestException, Logger } from '@nestjs/common';
+import { BadRequestException, Logger, NotFoundException } from '@nestjs/common';
 import { CommandHandler, ICommandHandler, QueryBus } from '@nestjs/cqrs';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -19,26 +19,22 @@ export class UpdateUserHandler implements ICommandHandler<UpdateUser, IUserRespo
   ) {}
 
   async execute(command: UpdateUser): Promise<IUserResponse> {
-    const { email, name, password, avatar, roles } = command;
+    const { id, updateUserDto } = command;
 
     try {
-      const user = await this.repository.findOneOrFail({ where: { email } });
+      const user = await this.repository.findOneOrFail({ where: { id }, relations: ['roles'] });
 
       const newUser = this.repository.merge(user, {
-        email,
-        name,
-        password,
-        avatar,
-        roles: roles ? mapRoleIds(roles) : undefined
+        ...updateUserDto,
+        roles: updateUserDto.roles ? mapRoleIds(updateUserDto.roles) : undefined
       });
 
       const updatedUser = await this.repository.save(newUser);
 
       return this.queryBus.execute(new FindUserById(updatedUser.id));
     } catch (error) {
-      this.logger.error(
-        `Update user failed id="${command.id}": ${error instanceof Error ? error.message : String(error)}`
-      );
+      if (error instanceof NotFoundException) throw error;
+      this.logger.error(`Update user failed id="${id}": ${error instanceof Error ? error.message : String(error)}`);
       throw new BadRequestException('Mise à jour impossible');
     }
   }
