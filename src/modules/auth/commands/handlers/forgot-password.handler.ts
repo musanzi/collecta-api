@@ -18,10 +18,10 @@ export class ForgotPasswordHandler implements ICommandHandler<ForgotPassword, vo
   ) {}
 
   async execute(command: ForgotPassword): Promise<void> {
-    const { email } = command;
+    const { forgotPasswordDto } = command;
 
     try {
-      const user = await this.queryBus.execute(new FindUserByEmail(email));
+      const user = await this.queryBus.execute(new FindUserByEmail(forgotPasswordDto.email));
 
       const secret = this.configService.get<string>('JWT_SECRET');
       const payload = { sub: user.id, name: user.name, email: user.email };
@@ -33,7 +33,7 @@ export class ForgotPasswordHandler implements ICommandHandler<ForgotPassword, vo
       this.eventBus.publish(new ResetPasswordRequestedEvent(user, link));
     } catch (error) {
       this.logger.error(
-        `Forgot password failed email="${email}": ${error instanceof Error ? error.message : String(error)}`
+        `Forgot password failed email="${forgotPasswordDto.email}": ${error instanceof Error ? error.message : String(error)}`
       );
       throw new BadRequestException('Demande invalide');
     }

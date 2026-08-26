@@ -15,14 +15,16 @@ export class SignUpHandler implements ICommandHandler<SignUp, IUserResponse> {
   ) {}
 
   async execute(command: SignUp): Promise<IUserResponse> {
-    const { name, email, password } = command;
+    const { signUpDto } = command;
 
     try {
-      const user = await this.commandBus.execute(new CreateUser({ email, name, password }));
+      const user = await this.commandBus.execute(new CreateUser(signUpDto));
 
       return await this.queryBus.execute(new FindUserById(user.id));
     } catch (error) {
-      this.logger.error(`Sign up failed email="${email}": ${error instanceof Error ? error.message : String(error)}`);
+      this.logger.error(
+        `Sign up failed email="${signUpDto.email}": ${error instanceof Error ? error.message : String(error)}`
+      );
       throw new BadRequestException(error['message'] ?? 'Inscription impossible');
     }
   }

@@ -17,13 +17,13 @@ export class ResetPasswordHandler implements ICommandHandler<ResetPassword, IUse
   ) {}
 
   async execute(command: ResetPassword): Promise<IUserResponse> {
-    const { token, password } = command;
+    const { resetPasswordDto } = command;
 
     try {
       const secret = this.configService.get<string>('JWT_SECRET');
-      const payload = await this.jwtService.verifyAsync(token, { secret });
+      const payload = await this.jwtService.verifyAsync(resetPasswordDto.token, { secret });
 
-      return await this.commandBus.execute(new UpdateUser(payload.sub, { password }));
+      return await this.commandBus.execute(new UpdateUser(payload.sub, { password: resetPasswordDto.password }));
     } catch (error) {
       this.logger.error(`Reset password failed: ${error instanceof Error ? error.message : String(error)}`);
       throw new BadRequestException('Mot de passe invalide');

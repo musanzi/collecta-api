@@ -15,6 +15,9 @@ import { CqrsModule } from '@nestjs/cqrs';
 import { RolesModule } from './modules/roles/roles.module';
 import { UsersModule } from './modules/users/users.module';
 import { StatsModule } from './modules/stats/stats.module';
+import { CollectionsModule } from './modules/collections/collections.module';
+import { CollectionVersionsModule } from './modules/collection-versions/collection-versions.module';
+import { SubmissionsModule } from './modules/submissions/submissions.module';
 
 @Module({
   imports: [
@@ -72,7 +75,10 @@ import { StatsModule } from './modules/stats/stats.module';
     AuthModule,
     UsersModule,
     RolesModule,
-    StatsModule
+    StatsModule,
+    CollectionsModule,
+    CollectionVersionsModule,
+    SubmissionsModule
   ],
   providers: [
     { provide: APP_GUARD, useClass: AuthGuard },
